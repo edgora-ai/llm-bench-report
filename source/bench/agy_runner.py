@@ -98,7 +98,7 @@ def agy_version():
 def build_manifest(root, task, purpose, tool_model, run_id, date, batch_id, prompt):
     model = tool_model
     variant = model.rsplit("-", 1)[-1]
-    effort = variant if variant in ("low", "medium", "high") else None
+    effort = variant if variant in agy.EFFORT_LEVELS else None
     # The AGY session runs with its cwd at this run's output directory, so the
     # project flag only needs the relative layout, never a host path.
     project = f"runs/{date}/{run_id}/agy-project"

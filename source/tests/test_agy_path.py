@@ -43,8 +43,17 @@ class AgyCommandTests(unittest.TestCase):
         effort_argv = agy.command("gemini-3.8-flash-high", "high", project="/tmp/p", log_file="/tmp/l")
         self.assertEqual(effort_argv[effort_argv.index("--effort") + 1], "high")
 
+    def test_gemini4_hydrogen_model_ids_are_preserved_without_fallback(self):
+        for variant in ("low", "medium", "high", "xhigh"):
+            model = f"gemini-4-hydrogen-{variant}"
+            with self.subTest(model=model):
+                argv = agy.command(model, None, project="/tmp/p", log_file="/tmp/l")
+                self.assertEqual(argv[argv.index("--model") + 1], model)
+                self.assertNotIn("--effort", argv)
+
     def test_command_rejects_unknown_models_and_projects(self):
-        for model in ("gemin-3.8-flash", "opencode/gemini-3.8-flash-high", "gemini-3.8-flash-high\n"):
+        for model in ("gemin-3.8-flash", "opencode/gemini-3.8-flash-high", "gemini-3.8-flash-high\n",
+                      "gemini-4", "gemini-4-hydrogen-max"):
             with self.subTest(model=model):
                 with self.assertRaises(ValueError):
                     agy.command(model, None, project="/tmp/p", log_file="/tmp/l")
@@ -171,6 +180,18 @@ class AgyRunnerTests(unittest.TestCase):
         self.assertNotIn("--effort", cli)
         self.assertEqual(manifest["status"], "running")
         self.assertEqual(manifest["evaluation"]["status"], "pending")
+
+    def test_gemini4_xhigh_records_variant_without_claiming_applied_effort(self):
+        task = {"id": "blackhole", "name": "黑洞", "version": "standard-v1", "rubric_version": "visual-v1", "prompt": "p"}
+        manifest, cli = agy_runner.build_manifest(Path(__file__).resolve().parent.parent, task, "benchmark",
+                                                   "gemini-4-hydrogen-xhigh", "d" * 32, "2026-11-26", "batch", "p")
+        conditions = manifest["conditions"]
+        self.assertEqual(conditions["reasoning_effort_requested"], "xhigh")
+        self.assertEqual(conditions["reasoning_effort_control"], "vendor_variant_in_model_name_not_bench_effort_ladder")
+        self.assertIsNone(conditions["reasoning_effort_applied"])
+        self.assertIsNone(conditions["reasoning_effort_supported"])
+        self.assertEqual(cli[cli.index("--model") + 1], "gemini-4-hydrogen-xhigh")
+        self.assertNotIn("--effort", cli)
 
     def test_sonnet_thinking_does_not_claim_an_unrequested_effort(self):
         task = {"id": "blackhole", "name": "黑洞", "version": "standard-v1", "rubric_version": "visual-v1", "prompt": "p"}

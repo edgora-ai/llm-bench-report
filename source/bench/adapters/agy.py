@@ -14,7 +14,10 @@ total_tokens. Any measurement the stream does not report stays None.
 from .metrics import add_model, empty_summary, error_text, number
 
 CLI = "/home/ubuntu/.local/bin/agy"
-MODELS = frozenset({"gemini-3.8-flash-high", "gemini-3.8-flash-medium",
+# Exact Gemini 4 IDs confirmed with `agy models` on 2026-11-26 (CLI v1.5.12).
+MODELS = frozenset({"gemini-4-hydrogen-xhigh", "gemini-4-hydrogen-high",
+                    "gemini-4-hydrogen-medium", "gemini-4-hydrogen-low",
+                    "gemini-3.8-flash-high", "gemini-3.8-flash-medium",
                     "gemini-3.8-flash-low", "claude-sonnet-4-6",
                     "claude-opus-4-6-thinking", "gpt-oss-120b-medium"})
 EFFORT_LEVELS = frozenset({"low", "medium", "high", "xhigh", "max"})
